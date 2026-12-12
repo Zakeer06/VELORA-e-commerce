@@ -1,6 +1,18 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+function normalizeApiBaseUrl(rawUrl) {
+  const trimmed = (rawUrl || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "/api";
+  if (/^https?:\/\//i.test(trimmed)) {
+    const parsed = new URL(trimmed);
+    if (!parsed.pathname || parsed.pathname === "/") {
+      return `${trimmed}/api`;
+    }
+  }
+  return trimmed;
+}
 
-export const BACKEND_ORIGIN = API_BASE_URL.startsWith("http")
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+export const BACKEND_ORIGIN = /^https?:\/\//i.test(API_BASE_URL)
   ? new URL(API_BASE_URL).origin
   : "";
 
@@ -12,7 +24,7 @@ export const INLINE_SVG_FALLBACK =
 
 export function resolveImageUrl(path) {
   if (!path || typeof path !== "string") {
-    return BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/images/prod-structured-tote.jpg` : "/images/prod-structured-tote.jpg";
+    return "/images/prod-structured-tote.jpg";
   }
   const trimmed = path.trim();
   if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
@@ -22,7 +34,7 @@ export function resolveImageUrl(path) {
   return BACKEND_ORIGIN ? `${BACKEND_ORIGIN}${normalized}` : normalized;
 }
 
-export const FALLBACK_PRODUCT_IMAGE = resolveImageUrl("/images/prod-structured-tote.jpg");
+export const FALLBACK_PRODUCT_IMAGE = "/images/prod-structured-tote.jpg";
 
 export const TOKEN_KEY = "velora_user_token";
 export const ADMIN_TOKEN_KEY = "velora_admin_token";
@@ -53,11 +65,21 @@ async function request(path, options = {}) {
     return null;
   }
 
+  const contentType = response.headers.get("content-type") || "";
   let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
+  if (contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    const textBody = await response.text().catch(() => "");
+    if (textBody.trim().startsWith("<!doctype") || textBody.trim().startsWith("<html")) {
+      throw new Error(
+        "Backend API endpoint returned HTML instead of JSON. Ensure VITE_API_BASE_URL points to your live FastAPI backend."
+      );
+    }
   }
 
   if (!response.ok) {

@@ -122,3 +122,28 @@ Open your browser at: `http://localhost:5173`
 cd backend
 .\.venv\Scripts\pytest.exe tests\test_api.py -v
 ```
+
+---
+
+## Production Deployment Guide
+
+### 1. Frontend on Netlify (`netlify.toml` + `frontend/public/_redirects`)
+
+- **Base directory:** `frontend`
+- **Build command:** `npm run build`
+- **Publish directory:** `dist` (inside `frontend/dist`)
+- **SPA Routing:** Configured in both `netlify.toml` (`[[redirects]]`) and `frontend/public/_redirects` (`/* /index.html 200`).
+- **Environment variable in Netlify:**
+  - `VITE_API_BASE_URL` = `https://<your-render-service>.onrender.com/api`
+
+### 2. Backend on Render (`render.yaml`)
+
+- **Root Directory:** `backend`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path:** `/api/health`
+- **Required Environment Variables on Render:**
+  - `MYSQL_HOST`, `MYSQL_PORT` (`3306`), `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` (`velora_db`), `MYSQL_SSL` (`true` for cloud MySQL)
+  - `JWT_SECRET_KEY` (strong random secret)
+  - `BACKEND_CORS_ORIGINS` = `https://velora-e-commerce-123.netlify.app`
+

@@ -1,4 +1,5 @@
 import logging
+import ssl
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.database.config import get_settings
@@ -14,6 +15,12 @@ engine_kwargs = {
 
 if settings.database_url.startswith("sqlite"):
     engine_kwargs = {"connect_args": {"check_same_thread": False}}
+elif settings.MYSQL_SSL:
+    if settings.MYSQL_SSL_CA:
+        engine_kwargs["connect_args"] = {"ssl": {"ca": settings.MYSQL_SSL_CA}}
+    else:
+        ssl_ctx = ssl.create_default_context()
+        engine_kwargs["connect_args"] = {"ssl": ssl_ctx}
 
 engine = create_engine(settings.database_url, **engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

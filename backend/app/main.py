@@ -41,6 +41,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=settings.BACKEND_CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,6 +58,16 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError):
         status_code=422,
         content={"detail": errors[0]["message"] if errors else "Validation error", "errors": errors},
     )
+
+
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "service": "velora-api",
+        "status": "running",
+        "docs": "/docs",
+        "health": "/api/health",
+    }
 
 
 @app.get("/api/health", tags=["Health"])

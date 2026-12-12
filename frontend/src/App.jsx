@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter, Route, Routes, Outlet } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, Outlet } from "react-router-dom";
 import { ToastProvider } from "./context/ToastContext";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -71,6 +71,36 @@ export default function App() {
                   }
                 />
                 <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route
+                  path="*"
+                  element={
+                    <div className="max-w-2xl mx-auto px-4 py-24 text-center">
+                      <p className="text-[11px] uppercase tracking-[0.22em] text-velora-accent font-semibold">
+                        404 &middot; Page Not Found
+                      </p>
+                      <h1 className="font-editorial text-4xl text-neutral-950 mt-2">
+                        This Page Does Not Exist
+                      </h1>
+                      <p className="text-sm text-neutral-500 mt-3">
+                        The piece or page you requested could not be located in the VELORA collection.
+                      </p>
+                      <div className="mt-7 flex items-center justify-center gap-4">
+                        <Link
+                          to="/"
+                          className="bg-neutral-950 text-white px-7 py-3 text-xs uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors"
+                        >
+                          Back to Home
+                        </Link>
+                        <Link
+                          to="/products"
+                          className="border border-neutral-950 text-neutral-950 px-7 py-3 text-xs uppercase tracking-[0.2em] hover:bg-velora-stone transition-colors"
+                        >
+                          Shop All
+                        </Link>
+                      </div>
+                    </div>
+                  }
+                />
               </Route>
 
               {/* Dedicated Admin Console Route */}
